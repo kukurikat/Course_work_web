@@ -251,6 +251,31 @@ export default function Workspace() {
     return (localStorage.getItem('app_lang') as Language) || 'uk';
   });
 
+  // Load request or history entry when navigating from Sidebar/Collections/History while Workspace is already mounted
+  useEffect(() => {
+    const navState = location.state as LocationState | null;
+    if (!navState?.loadRequest && !navState?.loadHistory) return;
+
+    const next = getInitialState(navState);
+    setSavedRequestId(next.savedRequestId);
+    setSavedCollectionId(next.savedCollectionId);
+    setRequestName(next.requestName);
+    setMethod(next.method);
+    setUrl(next.url);
+    setParams(next.params);
+    setHeaders(next.headers);
+    setBodyMode(next.bodyMode);
+    setBody(next.body);
+    setAuth(DEFAULT_AUTH);
+    setAssertions(next.assertions);
+    setExtractors(next.extractors);
+    setAssertionResults([]);
+    setExtractionResults([]);
+    setResponse(next.response);
+    setLastExecutedMethod(next.lastExecutedMethod);
+    setErrorMsg(null);
+  }, [location.key, location.state]);
+
   useEffect(() => {
     const handleLangChange = () => {
       setLang((localStorage.getItem('app_lang') as Language) || 'uk');
