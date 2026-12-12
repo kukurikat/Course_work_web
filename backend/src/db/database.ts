@@ -104,6 +104,60 @@ try {
       })
     );
   }
+
+  // Seed a ready-to-run Demo Collection for Assertions & Request Chaining
+  const colCountRow = db.prepare('SELECT COUNT(*) as count FROM collections').get() as { count: number } | undefined;
+  if (colCountRow && colCountRow.count === 0) {
+    const colRes = db
+      .prepare('INSERT INTO collections (name, description) VALUES (?, ?)')
+      .run(
+        'Demo: Request Chaining & Tests',
+        'Ready-made 2-step example: Step 1 extracts {{chainedToken}} from JSON response, Step 2 sends it in Authorization header.',
+      );
+    const colId = Number(colRes.lastInsertRowid);
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    const insertReq = db.prepare(`
+      INSERT INTO requests (collection_id, name, method, url, headers, params, body, assertions, extractors, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    // Step 1 (newer created_at so ORDER BY created_at DESC puts Step 1 first)
+    insertReq.run(
+      colId,
+      '1. Login & Extract Token',
+      'POST',
+      '{{baseUrl}}/post',
+      JSON.stringify([{ key: 'Content-Type', value: 'application/json', enabled: true }]),
+      '[]',
+      JSON.stringify({ user: 'student', role: 'admin', sessionToken: 'demo-jwt-998877' }, null, 2),
+      JSON.stringify([
+        { id: 'demo-a1', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'demo-a2', enabled: true, type: 'json_exists', target: 'json.sessionToken', expected: '' },
+      ]),
+      JSON.stringify([
+        { id: 'demo-e1', enabled: true, variableName: 'chainedToken', source: 'json', path: 'json.sessionToken' },
+      ]),
+      nowSec + 1,
+    );
+
+    // Step 2
+    insertReq.run(
+      colId,
+      '2. Verify Chained Token',
+      'GET',
+      '{{baseUrl}}/headers',
+      JSON.stringify([{ key: 'Authorization', value: 'Bearer {{chainedToken}}', enabled: true }]),
+      '[]',
+      '',
+      JSON.stringify([
+        { id: 'demo-a3', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'demo-a4', enabled: true, type: 'body_contains', target: '', expected: 'demo-jwt-998877' },
+      ]),
+      '[]',
+      nowSec,
+    );
+  }
 } catch (e) {
   console.warn('Initial variables seed notice:', e);
 }
