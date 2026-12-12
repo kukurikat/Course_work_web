@@ -105,25 +105,25 @@ try {
     );
   }
 
-  // Seed a ready-to-run Demo Collection for Assertions & Request Chaining
-  const colCountRow = db.prepare('SELECT COUNT(*) as count FROM collections').get() as { count: number } | undefined;
-  if (colCountRow && colCountRow.count === 0) {
-    const colRes = db
-      .prepare('INSERT INTO collections (name, description) VALUES (?, ?)')
-      .run(
+  // Seed ready-to-run Demo Collections if they do not exist yet
+  const findColStmt = db.prepare('SELECT id FROM collections WHERE name = ?');
+  const insertColStmt = db.prepare('INSERT INTO collections (name, description) VALUES (?, ?)');
+  const insertReqStmt = db.prepare(`
+    INSERT INTO requests (collection_id, name, method, url, headers, params, body, assertions, extractors, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  // 1) Demo: Request Chaining & Tests
+  if (!findColStmt.get('Demo: Request Chaining & Tests')) {
+    const colId = Number(
+      insertColStmt.run(
         'Demo: Request Chaining & Tests',
-        'Ready-made 2-step example: Step 1 extracts {{chainedToken}} from JSON response, Step 2 sends it in Authorization header.',
-      );
-    const colId = Number(colRes.lastInsertRowid);
-    const nowSec = Math.floor(Date.now() / 1000);
+        '2-step example: Step 1 extracts {{chainedToken}} from JSON response, Step 2 sends it in Authorization header.',
+      ).lastInsertRowid,
+    );
 
-    const insertReq = db.prepare(`
-      INSERT INTO requests (collection_id, name, method, url, headers, params, body, assertions, extractors, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    // Step 1 (newer created_at so ORDER BY created_at DESC puts Step 1 first)
-    insertReq.run(
+    insertReqStmt.run(
       colId,
       '1. Login & Extract Token',
       'POST',
@@ -138,11 +138,10 @@ try {
       JSON.stringify([
         { id: 'demo-e1', enabled: true, variableName: 'chainedToken', source: 'json', path: 'json.sessionToken' },
       ]),
-      nowSec + 1,
+      nowSec + 10,
     );
 
-    // Step 2
-    insertReq.run(
+    insertReqStmt.run(
       colId,
       '2. Verify Chained Token',
       'GET',
@@ -154,6 +153,167 @@ try {
         { id: 'demo-a3', enabled: true, type: 'status_eq', target: '', expected: '200' },
         { id: 'demo-a4', enabled: true, type: 'body_contains', target: '', expected: 'demo-jwt-998877' },
       ]),
+      '[]',
+      nowSec + 9,
+    );
+  }
+
+  // 2) JSONPlaceholder (REST CRUD)
+  if (!findColStmt.get('JSONPlaceholder (REST CRUD)')) {
+    const colId = Number(
+      insertColStmt.run(
+        'JSONPlaceholder (REST CRUD)',
+        'Full CRUD demo collection (GET, POST, PUT, DELETE) with Query Params, JSON Body, and TypeGen-ready responses.',
+      ).lastInsertRowid,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Posts (with Params)',
+      'GET',
+      'https://jsonplaceholder.typicode.com/posts?userId=1&_limit=5',
+      '[]',
+      JSON.stringify([
+        { key: 'userId', value: '1', enabled: true },
+        { key: '_limit', value: '5', enabled: true },
+      ]),
+      '',
+      JSON.stringify([
+        { id: 'crud-a1', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'crud-a2', enabled: true, type: 'duration_lt', target: '', expected: '3000' },
+        { id: 'crud-a3', enabled: true, type: 'json_exists', target: '[0].title', expected: '' },
+      ]),
+      '[]',
+      nowSec + 8,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Single Post',
+      'GET',
+      'https://jsonplaceholder.typicode.com/posts/1',
+      '[]',
+      '[]',
+      '',
+      JSON.stringify([
+        { id: 'crud-a4', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'crud-a5', enabled: true, type: 'json_eq', target: 'userId', expected: '1' },
+      ]),
+      '[]',
+      nowSec + 7,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'POST Create Post',
+      'POST',
+      'https://jsonplaceholder.typicode.com/posts',
+      JSON.stringify([{ key: 'Content-Type', value: 'application/json', enabled: true }]),
+      '[]',
+      JSON.stringify({ title: 'Coursework API Test', body: 'Testing POST request', userId: 1 }, null, 2),
+      JSON.stringify([
+        { id: 'crud-a6', enabled: true, type: 'status_eq', target: '', expected: '201' },
+        { id: 'crud-a7', enabled: true, type: 'json_exists', target: 'id', expected: '' },
+      ]),
+      '[]',
+      nowSec + 6,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'PUT Update Post',
+      'PUT',
+      'https://jsonplaceholder.typicode.com/posts/1',
+      JSON.stringify([{ key: 'Content-Type', value: 'application/json', enabled: true }]),
+      '[]',
+      JSON.stringify({ id: 1, title: 'Updated Title', body: 'Updated content', userId: 1 }, null, 2),
+      JSON.stringify([
+        { id: 'crud-a8', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'crud-a9', enabled: true, type: 'json_eq', target: 'title', expected: 'Updated Title' },
+      ]),
+      '[]',
+      nowSec + 5,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'DELETE Post',
+      'DELETE',
+      'https://jsonplaceholder.typicode.com/posts/1',
+      '[]',
+      '[]',
+      '',
+      JSON.stringify([{ id: 'crud-a10', enabled: true, type: 'status_eq', target: '', expected: '200' }]),
+      '[]',
+      nowSec + 4,
+    );
+  }
+
+  // 3) HTTPBin & Auth / Status Codes
+  if (!findColStmt.get('HTTPBin & Auth / Status Codes')) {
+    const colId = Number(
+      insertColStmt.run(
+        'HTTPBin & Auth / Status Codes',
+        'Environment variables ({{baseUrl}}, {{sampleToken}}), Bearer Auth, UUID extraction, and 4xx/5xx status testing.',
+      ).lastInsertRowid,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Generate UUID',
+      'GET',
+      '{{baseUrl}}/uuid',
+      '[]',
+      '[]',
+      '',
+      JSON.stringify([
+        { id: 'hb-a1', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'hb-a2', enabled: true, type: 'json_exists', target: 'uuid', expected: '' },
+      ]),
+      JSON.stringify([
+        { id: 'hb-e1', enabled: true, variableName: 'generatedUuid', source: 'json', path: 'uuid' },
+      ]),
+      nowSec + 3,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Bearer Auth Check',
+      'GET',
+      '{{baseUrl}}/bearer',
+      JSON.stringify([{ key: 'Authorization', value: 'Bearer {{sampleToken}}', enabled: true }]),
+      '[]',
+      '',
+      JSON.stringify([
+        { id: 'hb-a3', enabled: true, type: 'status_eq', target: '', expected: '200' },
+        { id: 'hb-a4', enabled: true, type: 'json_eq', target: 'authenticated', expected: 'true' },
+      ]),
+      '[]',
+      nowSec + 2,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Simulate 404 Not Found',
+      'GET',
+      '{{baseUrl}}/status/404',
+      '[]',
+      '[]',
+      '',
+      JSON.stringify([{ id: 'hb-a5', enabled: true, type: 'status_eq', target: '', expected: '404' }]),
+      '[]',
+      nowSec + 1,
+    );
+
+    insertReqStmt.run(
+      colId,
+      'GET Simulate 500 Server Error',
+      'GET',
+      '{{baseUrl}}/status/500',
+      '[]',
+      '[]',
+      '',
+      JSON.stringify([{ id: 'hb-a6', enabled: true, type: 'status_eq', target: '', expected: '200' }]),
       '[]',
       nowSec,
     );
