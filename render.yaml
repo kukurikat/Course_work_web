@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: web-api-client
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
