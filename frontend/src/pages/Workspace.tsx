@@ -741,8 +741,8 @@ export default function Workspace() {
         {/* Request Config Panel */}
         <section className="rounded-xl border border-neutral-800 bg-[#121212] overflow-hidden">
           {/* Tabs Header */}
-          <div className="flex items-center justify-between border-b border-neutral-800 px-3 bg-[#151515]">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 border-b border-neutral-800 px-2 sm:px-3 bg-[#151515] overflow-x-auto">
+            <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
               {(
                 [
                   { id: 'params', label: t.paramsTab, count: activeParamsCount },
@@ -762,7 +762,7 @@ export default function Workspace() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors cursor-pointer
+                  className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer
                     ${
                       activeTab === tab.id
                         ? 'border-blue-500 text-neutral-100'
@@ -782,124 +782,11 @@ export default function Workspace() {
               ))}
             </div>
 
-            {activeTab === 'auth' && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-neutral-400 flex items-center gap-1.5 mr-2">
-                    <KeyRound size={13} className="text-amber-400" />
-                    {t.authTypeLabel}:
-                  </span>
-                  {(
-                    [
-                      { id: 'none', label: t.authNone },
-                      { id: 'bearer', label: t.authBearer },
-                      { id: 'basic', label: t.authBasic },
-                      { id: 'apikey', label: t.authApiKey },
-                    ] as Array<{ id: AuthType; label: string }>
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setAuth((prev) => ({ ...prev, type: opt.id }))}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer
-                        ${
-                          auth.type === opt.id
-                            ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                            : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-neutral-200'
-                        }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-
-                {auth.type === 'none' && (
-                  <p className="text-xs text-neutral-500">{t.authNoneNotice}</p>
-                )}
-
-                {auth.type === 'bearer' && (
-                  <div className="flex flex-col gap-1.5 max-w-xl">
-                    <label className="text-xs font-medium text-neutral-300">Token</label>
-                    <VariableAutocompleteInput
-                      value={auth.bearerToken}
-                      onChange={(val) => setAuth((prev) => ({ ...prev, bearerToken: val }))}
-                      placeholder={t.authTokenPlaceholder}
-                      className="w-full rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs font-mono text-neutral-100 placeholder-neutral-600 focus:border-blue-500 outline-none"
-                      suggestions={variableSuggestions}
-                    />
-                  </div>
-                )}
-
-                {auth.type === 'basic' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-neutral-300">{t.authUsername}</label>
-                      <input
-                        type="text"
-                        value={auth.basicUsername}
-                        onChange={(e) => setAuth((prev) => ({ ...prev, basicUsername: e.target.value }))}
-                        placeholder="username"
-                        className="rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs font-mono text-neutral-100 placeholder-neutral-600 focus:border-blue-500 outline-none"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-neutral-300">{t.authPassword}</label>
-                      <input
-                        type="password"
-                        value={auth.basicPassword}
-                        onChange={(e) => setAuth((prev) => ({ ...prev, basicPassword: e.target.value }))}
-                        placeholder="••••••••"
-                        className="rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs font-mono text-neutral-100 placeholder-neutral-600 focus:border-blue-500 outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {auth.type === 'apikey' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-neutral-300">{t.authKeyName}</label>
-                      <input
-                        type="text"
-                        value={auth.apiKeyName}
-                        onChange={(e) => setAuth((prev) => ({ ...prev, apiKeyName: e.target.value }))}
-                        placeholder="X-API-Key"
-                        className="rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs font-mono text-neutral-100 placeholder-neutral-600 focus:border-blue-500 outline-none"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-neutral-300">{t.authKeyValue}</label>
-                      <VariableAutocompleteInput
-                        value={auth.apiKeyValue}
-                        onChange={(val) => setAuth((prev) => ({ ...prev, apiKeyValue: val }))}
-                        placeholder="your-api-key or {{apiKey}}"
-                        className="w-full rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs font-mono text-neutral-100 placeholder-neutral-600 focus:border-blue-500 outline-none"
-                        suggestions={variableSuggestions}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-neutral-300">{t.authAddTo}</label>
-                      <select
-                        value={auth.apiKeyIn}
-                        onChange={(e) =>
-                          setAuth((prev) => ({ ...prev, apiKeyIn: e.target.value as 'header' | 'query' }))
-                        }
-                        className="rounded-lg border border-neutral-800 bg-[#0d0d0d] px-3 py-2 text-xs text-neutral-100 focus:border-blue-500 outline-none cursor-pointer"
-                      >
-                        <option value="header">{t.authHeaderOption}</option>
-                        <option value="query">{t.authQueryOption}</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
             {activeTab === 'headers' && (
               <button
                 type="button"
                 onClick={handleAddJsonHeader}
-                className="text-[11px] text-neutral-400 hover:text-neutral-100 px-2 py-1 rounded
+                className="text-[11px] text-neutral-400 hover:text-neutral-100 px-2 py-1 rounded whitespace-nowrap shrink-0
                            hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 + JSON Content-Type
@@ -1290,7 +1177,7 @@ export default function Workspace() {
                               )
                             }
                             placeholder={t.extractorVarPlaceholder}
-                            className="w-44 rounded-md border border-neutral-800 bg-[#0d0d0d] px-2.5 py-1.5 text-xs font-mono text-amber-300 placeholder-neutral-600 outline-none focus:border-blue-500"
+                            className="w-full sm:w-44 rounded-md border border-neutral-800 bg-[#0d0d0d] px-2.5 py-1.5 text-xs font-mono text-amber-300 placeholder-neutral-600 outline-none focus:border-blue-500"
                           />
                           <span className="text-xs text-neutral-500">←</span>
                           <select

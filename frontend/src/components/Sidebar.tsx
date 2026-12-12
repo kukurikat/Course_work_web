@@ -123,9 +123,10 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-14 md:w-60 shrink-0 flex flex-col h-screen sticky top-0
-                      border-r border-neutral-800
-                      bg-[#111111] select-none">
+    <>
+      <aside className="hidden md:flex md:w-60 shrink-0 flex-col h-screen sticky top-0
+                        border-r border-neutral-800
+                        bg-[#111111] select-none">
 
       {/* Logo */}
       <div className="flex items-center gap-2 px-3.5 py-4 border-b border-neutral-800">
@@ -316,5 +317,33 @@ export default function Sidebar() {
         </p>
       </div>
     </aside>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="flex md:hidden order-last border-t border-neutral-800 bg-[#111111] px-1 py-1.5 justify-around items-center shrink-0 select-none">
+        {navItems.map(({ to, icon: Icon, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] transition-colors min-w-0
+               ${isActive ? 'text-blue-400 font-medium' : 'text-neutral-400 hover:text-neutral-200'}`
+            }
+          >
+            <Icon size={17} className="shrink-0" />
+            <span className="truncate max-w-[58px]">{label}</span>
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={handleToggleLang}
+          className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] text-neutral-400 hover:text-neutral-200 cursor-pointer"
+          title="Switch Language"
+        >
+          <Languages size={17} />
+          <span className="uppercase">{lang}</span>
+        </button>
+      </nav>
+    </>
   );
 }

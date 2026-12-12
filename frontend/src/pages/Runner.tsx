@@ -291,7 +291,7 @@ export default function Runner() {
   return (
     <div className="flex flex-col h-full bg-[#0d0d0d] text-neutral-100">
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-neutral-800 bg-[#111111]">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-6 py-3.5 md:py-4 border-b border-neutral-800 bg-[#111111]">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-emerald-600/15 text-emerald-400 flex items-center justify-center border border-emerald-500/25">
             <FlaskConical size={18} />
@@ -325,9 +325,9 @@ export default function Runner() {
       </header>
 
       {/* Controls */}
-      <div className="p-6 flex flex-col gap-5 flex-1 overflow-y-auto">
-        <section className="rounded-xl border border-neutral-800 bg-[#121212] p-4 flex flex-wrap items-end gap-4">
-          <div className="flex flex-col gap-1.5 min-w-[200px] flex-1">
+      <div className="p-4 md:p-6 flex flex-col gap-5 flex-1 overflow-y-auto">
+        <section className="rounded-xl border border-neutral-800 bg-[#121212] p-4 flex flex-wrap items-end gap-3 md:gap-4">
+          <div className="flex flex-col gap-1.5 w-full sm:w-auto sm:min-w-[200px] sm:flex-1">
             <label className="text-xs text-neutral-400">{t.runnerSelectCollection}</label>
             <select
               value={selectedCollectionId}
@@ -343,7 +343,7 @@ export default function Runner() {
             </select>
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-[180px] flex-1">
+          <div className="flex flex-col gap-1.5 w-full sm:w-auto sm:min-w-[180px] sm:flex-1">
             <label className="text-xs text-neutral-400">{t.runnerSelectEnv}</label>
             <select
               value={selectedEnvId}

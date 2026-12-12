@@ -10,10 +10,10 @@ import Runner from './pages/Runner';
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="flex h-screen overflow-hidden bg-[#0d0d0d] text-neutral-100">
+      <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-[#0d0d0d] text-neutral-100">
         <Sidebar />
 
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 min-w-0 overflow-y-auto">
           <Routes>
             <Route path="/"             element={<Workspace />} />
             <Route path="/collections"  element={<Collections />} />

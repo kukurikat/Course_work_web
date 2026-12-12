@@ -66,7 +66,7 @@ export default function Analytics() {
   return (
     <div className="flex flex-col h-full bg-[#0d0d0d] text-neutral-100">
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-neutral-800 bg-[#111111]">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-6 py-3.5 md:py-4 border-b border-neutral-800 bg-[#111111]">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-blue-600/15 text-blue-400 flex items-center justify-center border border-blue-500/25">
             <BarChart3 size={18} />
@@ -90,7 +90,7 @@ export default function Analytics() {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-5 md:gap-6">
         {error && (
           <div className="rounded-xl border border-red-800/60 bg-red-950/30 p-4 text-xs text-red-400">
             {error}
